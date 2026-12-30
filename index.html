@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>食物效期小管家</title>
+  <title>物品效期小管家</title>
   <!-- 載入 Google Fonts Noto Sans TC（無襯線字體，不使用標楷體） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- 載入 Google Identity Services (GIS) 官方 OAuth SDK -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <style>
     :root {
@@ -39,7 +41,6 @@
       font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       color: var(--ink-main);
       background-color: var(--bg-paper);
-      /* 紙質感細微圓點與柔和漸層紋理 */
       background-image:
         radial-gradient(#DED3C1 1px, transparent 1px),
         radial-gradient(#EAE1D3 1px, var(--bg-paper) 1px);
@@ -55,10 +56,14 @@
       padding: 20px 16px;
     }
 
+    .hidden {
+      display: none !important;
+    }
+
     /* 頂部溫馨手繪標題區 */
     .header-box {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       padding-top: 6px;
     }
 
@@ -86,6 +91,162 @@
       font-size: 0.88rem;
       color: var(--ink-sub);
       margin: 5px 0 0 0;
+    }
+
+    /* 已登入使用者資訊列 */
+    .user-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-paper);
+      border: 1.5px dashed var(--border-sketch);
+      border-radius: 16px 14px 17px 15px;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-sketch);
+      background: var(--sage-light);
+      color: var(--sage-dark);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      object-fit: cover;
+    }
+
+    .user-text {
+      min-width: 0;
+    }
+
+    .user-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-email {
+      font-size: 0.74rem;
+      color: var(--ink-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .logout-btn {
+      flex-shrink: 0;
+      border: 1.5px solid var(--border-sketch);
+      background: #F5EFE4;
+      color: var(--ink-main);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    /* 紙張卡片與紙膠帶裝飾 */
+    .paper-card {
+      position: relative;
+      background: var(--card-paper);
+      border: 2px solid var(--ink-main);
+      border-radius: 22px 16px 24px 18px / 18px 24px 16px 22px;
+      padding: 26px 20px 22px;
+      box-shadow: 4px 5px 0px rgba(74, 66, 56, 0.14);
+    }
+
+    .paper-card::before {
+      content: '';
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.8deg);
+      width: 96px;
+      height: 22px;
+      background: var(--tape-color);
+      border-left: 2px dotted rgba(255,255,255,0.7);
+      border-right: 2px dotted rgba(255,255,255,0.7);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    /* 登入歡迎卡片 */
+    .login-card-body {
+      text-align: center;
+      padding: 8px 4px;
+    }
+
+    .login-illust {
+      width: 68px;
+      height: 68px;
+      margin: 4px auto 14px;
+      background: var(--mustard-light);
+      border: 2px dashed var(--mustard-main);
+      border-radius: 52% 48% 45% 55% / 55% 45% 55% 45%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .login-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: var(--ink-main);
+    }
+
+    .login-desc {
+      font-size: 0.9rem;
+      color: var(--ink-sub);
+      line-height: 1.6;
+      margin: 0 0 22px;
+    }
+
+    .google-login-btn {
+      width: 100%;
+      border: 2px solid var(--ink-main);
+      background: #FFFFFF;
+      color: var(--ink-main);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 13px 16px;
+      border-radius: 16px 20px 18px 15px;
+      box-shadow: 3px 4px 0px var(--ink-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s;
+    }
+
+    .google-login-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 2px 0px var(--ink-main);
+    }
+
+    .google-login-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     /* 手繪風雙分頁切換列 */
@@ -131,30 +292,6 @@
       padding: 1px 7px;
       border-radius: 99px;
       font-weight: 700;
-    }
-
-    /* 紙張卡片與紙膠帶裝飾 */
-    .paper-card {
-      position: relative;
-      background: var(--card-paper);
-      border: 2px solid var(--ink-main);
-      border-radius: 22px 16px 24px 18px / 18px 24px 16px 22px;
-      padding: 26px 20px 22px;
-      box-shadow: 4px 5px 0px rgba(74, 66, 56, 0.14);
-    }
-
-    .paper-card::before {
-      content: '';
-      position: absolute;
-      top: -11px;
-      left: 50%;
-      transform: translateX(-50%) rotate(-1.8deg);
-      width: 96px;
-      height: 22px;
-      background: var(--tape-color);
-      border-left: 2px dotted rgba(255,255,255,0.7);
-      border-right: 2px dotted rgba(255,255,255,0.7);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
 
     /* 表單元素樣式 */
@@ -312,10 +449,6 @@
     }
 
     /* 物品清單區塊 */
-    .hidden {
-      display: none !important;
-    }
-
     .list-toolbar {
       display: flex;
       justify-content: space-between;
@@ -377,7 +510,6 @@
       line-height: 1.35;
     }
 
-    /* 剩餘天數狀態標籤 */
     .days-tag {
       flex-shrink: 0;
       font-size: 0.8rem;
@@ -616,113 +748,150 @@
           <path d="M9 15l2 2 4-4"></path>
         </svg>
       </div>
-      <h1 class="header-title">食物效期小管家</h1>
-      <p class="header-subtitle">記錄食物效期，自動寫入日曆提醒</p>
+      <h1 class="header-title">食品效期小管家</h1>
+      <p class="header-subtitle">連結您的個人 Google 日曆，隨時掌握效期提醒</p>
     </header>
 
-    <!-- 分頁切換按鈕 -->
-    <nav class="nav-tabs">
-      <button type="button" class="tab-btn active" id="tabAddBtn" onclick="switchTab('add')">
-        <span>✏️ 新增提醒</span>
-      </button>
-      <button type="button" class="tab-btn" id="tabListBtn" onclick="switchTab('list')">
-        <span>📋 物品清單</span>
-        <span class="count-badge" id="itemCountBadge">0</span>
-      </button>
-    </nav>
+    <!-- 區塊 A：未登入時的溫馨 Google 授權卡片 -->
+    <section id="authSection" class="paper-card">
+      <div class="login-card-body">
+        <div class="login-illust" aria-hidden="true">🗓️</div>
+        <h2 class="login-title">連結您的個人 Google 日曆</h2>
+        <p class="login-desc">
+          登入後，您登錄的食品到期提醒會直接寫入<strong>您自己的 Google 日曆</strong>，且只會顯示屬於您的物品清單。
+        </p>
+        <button type="button" class="google-login-btn" id="googleLoginBtn" onclick="triggerGoogleLogin()">
+          <!-- Google 官方 G 圖示 -->
+          <svg width="20" height="20" viewBox="0 0 48 48">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>使用 Google 帳號登入</span>
+        </button>
+      </div>
+    </section>
 
-    <!-- 分頁 1：新增物品表單 -->
-    <section id="sectionAdd">
-      <div class="paper-card">
-        <form id="expiryForm" onsubmit="handleFormSubmit(event)" novalidate>
-          <!-- 物品名稱 -->
-          <div class="form-group">
-            <label class="form-label" for="itemName">
-              <span>📦 物品名稱</span>
-              <span class="required-dot">*</span>
-            </label>
-            <input
-              type="text"
-              id="itemName"
-              class="hand-input"
-              placeholder="例如：零食、茶包、調味料..."
-              maxlength="60"
-            >
+    <!-- 區塊 B：登入後的主應用程式區塊 -->
+    <main id="appMainSection" class="hidden">
+      <!-- 目前登入帳號資訊列 -->
+      <div class="user-bar">
+        <div class="user-info">
+          <img id="userAvatarImg" class="user-avatar hidden" alt="頭像">
+          <div id="userAvatarFallback" class="user-avatar">😊</div>
+          <div class="user-text">
+            <div class="user-name" id="userNameText">使用者</div>
+            <div class="user-email" id="userEmailText">user@gmail.com</div>
           </div>
+        </div>
+        <button type="button" class="logout-btn" onclick="confirmLogout()">切換帳號</button>
+      </div>
 
-          <!-- 使用期限 -->
-          <div class="form-group">
-            <label class="form-label" for="expiryDate">
-              <span>📅 使用期限</span>
-              <span class="required-dot">*</span>
-            </label>
-            <input
-              type="date"
-              id="expiryDate"
-              class="hand-input"
-            >
-          </div>
+      <!-- 分頁切換按鈕 -->
+      <nav class="nav-tabs">
+        <button type="button" class="tab-btn active" id="tabAddBtn" onclick="switchTab('add')">
+          <span>✏️ 新增提醒</span>
+        </button>
+        <button type="button" class="tab-btn" id="tabListBtn" onclick="switchTab('list')">
+          <span>📋 我的清單</span>
+          <span class="count-badge" id="itemCountBadge">0</span>
+        </button>
+      </nav>
 
-          <!-- 提前提醒天數 -->
-          <div class="form-group">
-            <label class="form-label" for="remindDaysInput">
-              <span>🔔 提前幾天提醒我？</span>
-            </label>
-            <div class="quick-days-grid" id="quickDaysGrid">
-              <button type="button" class="day-chip" data-days="0" onclick="selectRemindDays(0)">當天</button>
-              <button type="button" class="day-chip" data-days="1" onclick="selectRemindDays(1)">提前 1 天</button>
-              <button type="button" class="day-chip selected" data-days="3" onclick="selectRemindDays(3)">提前 3 天</button>
-              <button type="button" class="day-chip" data-days="7" onclick="selectRemindDays(7)">提前 7 天</button>
-            </div>
-            <div class="custom-day-row">
-              <span>自訂提前天數：</span>
+      <!-- 分頁 1：新增物品表單 -->
+      <section id="sectionAdd">
+        <div class="paper-card">
+          <form id="expiryForm" onsubmit="handleFormSubmit(event)" novalidate>
+            <!-- 物品名稱 -->
+            <div class="form-group">
+              <label class="form-label" for="itemName">
+                <span>📦 物品名稱</span>
+                <span class="required-dot">*</span>
+              </label>
               <input
-                type="number"
-                id="remindDaysInput"
-                class="custom-day-input"
-                min="0"
-                max="28"
-                value="3"
-                oninput="handleCustomDayInput(this.value)"
+                type="text"
+                id="itemName"
+                class="hand-input"
+                placeholder="例如：零食、餅乾、調味包..."
+                maxlength="60"
               >
-              <span>天前（0～28 天）</span>
             </div>
-            <div class="hint-text">
-              💡 系統將於到期日 09:00 建立 Google 日曆事件，並依設定天數自動推播提醒。
+
+            <!-- 使用期限 -->
+            <div class="form-group">
+              <label class="form-label" for="expiryDate">
+                <span>📅 使用期限</span>
+                <span class="required-dot">*</span>
+              </label>
+              <input
+                type="date"
+                id="expiryDate"
+                class="hand-input"
+              >
             </div>
-          </div>
 
-          <!-- 備註說明 -->
-          <div class="form-group">
-            <label class="form-label" for="itemNote">
-              <span>📝 備註說明（選填）</span>
-            </label>
-            <textarea
-              id="itemNote"
-              class="hand-textarea"
-              placeholder="例如：放在冰箱中層、開封後一週內用完..."
-              maxlength="200"
-            ></textarea>
-          </div>
+            <!-- 提前提醒天數 -->
+            <div class="form-group">
+              <label class="form-label" for="remindDaysInput">
+                <span>🔔 提前幾天提醒我？</span>
+              </label>
+              <div class="quick-days-grid" id="quickDaysGrid">
+                <button type="button" class="day-chip" data-days="0" onclick="selectRemindDays(0)">當天</button>
+                <button type="button" class="day-chip" data-days="1" onclick="selectRemindDays(1)">提前 1 天</button>
+                <button type="button" class="day-chip selected" data-days="3" onclick="selectRemindDays(3)">提前 3 天</button>
+                <button type="button" class="day-chip" data-days="7" onclick="selectRemindDays(7)">提前 7 天</button>
+              </div>
+              <div class="custom-day-row">
+                <span>自訂提前天數：</span>
+                <input
+                  type="number"
+                  id="remindDaysInput"
+                  class="custom-day-input"
+                  min="0"
+                  max="28"
+                  value="3"
+                  oninput="handleCustomDayInput(this.value)"
+                >
+                <span>天前（0～28 天）</span>
+              </div>
+              <div class="hint-text">
+                💡 系統將於到期日 09:00 寫入您的個人 Google 日曆，並依設定天數推播提醒。
+              </div>
+            </div>
 
-          <hr class="dashed-divider">
+            <!-- 備註說明 -->
+            <div class="form-group">
+              <label class="form-label" for="itemNote">
+                <span>📝 備註說明（選填）</span>
+              </label>
+              <textarea
+                id="itemNote"
+                class="hand-textarea"
+                placeholder="例如：放在冰箱中層、開封後一週內用完..."
+                maxlength="200"
+              ></textarea>
+            </div>
 
-          <button type="submit" class="submit-btn" id="submitBtn">
-            <span>寫入日曆並建立提醒</span>
-          </button>
-        </form>
-      </div>
-    </section>
+            <hr class="dashed-divider">
 
-    <!-- 分頁 2：已登錄物品清單（含剩餘天數顯示） -->
-    <section id="sectionList" class="hidden">
-      <div class="list-toolbar">
-        <span class="list-summary" id="listSummaryText">正在整理清單...</span>
-        <button type="button" class="refresh-btn" onclick="loadItems(false)">🔄 重新整理</button>
-      </div>
+            <button type="submit" class="submit-btn" id="submitBtn">
+              <span>寫入我的日曆並建立提醒</span>
+            </button>
+          </form>
+        </div>
+      </section>
 
-      <div id="itemsContainer" class="items-container"></div>
-    </section>
+      <!-- 分頁 2：該帳號專屬物品清單（含剩餘天數顯示） -->
+      <section id="sectionList" class="hidden">
+        <div class="list-toolbar">
+          <span class="list-summary" id="listSummaryText">正在整理清單...</span>
+          <button type="button" class="refresh-btn" onclick="loadItems(false)">🔄 重新整理</button>
+        </div>
+
+        <div id="itemsContainer" class="items-container"></div>
+      </section>
+    </main>
   </div>
 
   <!-- 自訂通用模態視窗 (Modal) -->
@@ -738,12 +907,24 @@
   </div>
 
   <script>
-    // 全域狀態管理
-    let gasApiUrl = '';
+    // 設定與登入狀態管理
+    const SESSION_STORAGE_KEY = 'EXPIRY_TRACKER_AUTH_V1';
+    const OAUTH_SCOPES = 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile';
+
+    let appConfig = { apiUrl: '', googleClientId: '' };
+    let tokenClient = null;
+    let authState = {
+      accessToken: '',
+      expiresAt: 0,
+      email: '',
+      name: '',
+      picture: ''
+    };
     let cachedItems = [];
     let confirmActionCallback = null;
+    let confirmButtonLabel = '確定';
 
-    // 頁面初始化：設定預設日期 ➔ 讀取 config.json ➔ 載入物品數量
+    // 頁面初始化
     document.addEventListener('DOMContentLoaded', async function() {
       const today = new Date();
       const yyyy = today.getFullYear();
@@ -751,43 +932,55 @@
       const dd = String(today.getDate()).padStart(2, '0');
       document.getElementById('expiryDate').value = yyyy + '-' + mm + '-' + dd;
 
-      const configLoaded = await loadAppConfig();
-      if (configLoaded) {
-        loadItems(true);
-      }
+      const ok = await loadAppConfig();
+      if (!ok) return;
+
+      // 等待 GIS SDK 載入並初始化 OAuth Token Client
+      initGisClientWithRetry();
+
+      // 檢查本地是否仍有未過期的登入 Session
+      restoreSavedSession();
     });
 
     /**
-     * 讀取同目錄下的 config.json 取得 GAS API 網址
+     * 讀取同目錄下的 config.json
      */
     async function loadAppConfig() {
       try {
-        const response = await fetch('./config.json?t=' + Date.now(), {
-          cache: 'no-store'
-        });
-
+        const response = await fetch('./config.json?t=' + Date.now(), { cache: 'no-store' });
         if (!response.ok) {
-          throw new Error('找不到 config.json 設定檔（HTTP ' + response.status + '）');
+          throw new Error('HTTP ' + response.status);
         }
 
-        const config = await response.json();
-        const url = (config && config.apiUrl) ? String(config.apiUrl).trim() : '';
+        const cfg = await response.json();
+        const apiUrl = (cfg && cfg.apiUrl) ? String(cfg.apiUrl).trim() : '';
+        const clientId = (cfg && cfg.googleClientId) ? String(cfg.googleClientId).trim() : '';
 
-        if (!url || url.indexOf('https://script.google.com/') !== 0 || url.indexOf('請替換') !== -1) {
+        if (!apiUrl || apiUrl.indexOf('https://script.google.com/') !== 0 || apiUrl.indexOf('請替換') !== -1) {
           showModal(
-            '尚未設定 API 網址',
-            '請打開 config.json，將 apiUrl 替換為您部署後的 Google Apps Script 網頁應用程式網址（以 /exec 結尾）。',
+            '尚未設定 GAS API 網址',
+            '請開啟 config.json，將 apiUrl 填入您部署後的 Google Apps Script 網址（以 /exec 結尾）。',
             'warning'
           );
           return false;
         }
 
-        gasApiUrl = url;
+        if (!clientId || clientId.indexOf('.apps.googleusercontent.com') === -1 || clientId.indexOf('請替換') !== -1) {
+          showModal(
+            '尚未設定 Google Client ID',
+            '請開啟 config.json，將 googleClientId 填入您在 Google Cloud 申請的用戶端 ID（.apps.googleusercontent.com）。',
+            'warning'
+          );
+          return false;
+        }
+
+        appConfig.apiUrl = apiUrl;
+        appConfig.googleClientId = clientId;
         return true;
       } catch (err) {
         showModal(
           '無法讀取 config.json',
-          '請確認 config.json 與 index.html 位於網路空間的同一個資料夾，且透過 http/https 網址開啟（' + err.message + '）。',
+          '請確認 config.json 與 index.html 位於同一資料夾，並透過網站網址開啟（' + err.message + '）。',
           'error'
         );
         return false;
@@ -795,20 +988,251 @@
     }
 
     /**
-     * 統一呼叫 GAS 後端 API 輔助函式
-     * 使用 text/plain;charset=utf-8 可避免瀏覽器觸發 CORS OPTIONS 預檢請求
+     * 初始化 Google Identity Services Token Client
      */
-    async function callGasApi(action, payloadData) {
-      if (!gasApiUrl) {
-        const ok = await loadAppConfig();
-        if (!ok) {
-          throw new Error('API 網址尚未完成設定');
-        }
+    function initGisClientWithRetry(attempt) {
+      const count = attempt || 0;
+      if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+        tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: appConfig.googleClientId,
+          scope: OAUTH_SCOPES,
+          callback: handleOAuthTokenResponse
+        });
+      } else if (count < 25) {
+        setTimeout(function() {
+          initGisClientWithRetry(count + 1);
+        }, 250);
+      } else {
+        showModal('Google 登入元件載入失敗', '請檢查網路連線後重新整理頁面。', 'error');
+      }
+    }
+
+    /**
+     * 點擊「使用 Google 帳號登入」
+     */
+    function triggerGoogleLogin() {
+      if (!tokenClient) {
+        showModal('登入元件準備中', '請稍候 1～2 秒再點擊一次，或確認 config.json 設定是否正確。', 'warning');
+        return;
+      }
+      // 彈出帳號選擇與日曆權限授權視窗
+      tokenClient.requestAccessToken({ prompt: 'select_account' });
+    }
+
+    /**
+     * 收到 Google OAuth Access Token 後取得個人資料並進入主畫面
+     */
+    async function handleOAuthTokenResponse(tokenResponse) {
+      if (tokenResponse && tokenResponse.error) {
+        showModal('授權未完成', '您取消了登入或授權失敗（' + tokenResponse.error + '）。', 'warning');
+        return;
       }
 
-      const bodyObj = Object.assign({}, payloadData || {}, { action: action });
+      const accessToken = tokenResponse.access_token;
+      const expiresInSec = parseInt(tokenResponse.expires_in, 10) || 3599;
+      // 預留 60 秒安全緩衝
+      const expiresAt = Date.now() + (expiresInSec - 60) * 1000;
 
-      const response = await fetch(gasApiUrl, {
+      try {
+        const profileRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { 'Authorization': 'Bearer ' + accessToken }
+        });
+
+        if (!profileRes.ok) {
+          throw new Error('無法取得 Google 帳號基本資訊');
+        }
+
+        const profile = await profileRes.json();
+
+        authState = {
+          accessToken: accessToken,
+          expiresAt: expiresAt,
+          email: profile.email || '',
+          name: profile.name || profile.email || 'Google 使用者',
+          picture: profile.picture || ''
+        };
+
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(authState));
+        applyAuthenticatedUI();
+        loadItems(true);
+      } catch (err) {
+        showModal('登入驗證失敗', err.message, 'error');
+      }
+    }
+
+    /**
+     * 從 localStorage 還原尚未過期的登入狀態
+     */
+    function restoreSavedSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return;
+
+        const saved = JSON.parse(raw);
+        if (saved && saved.accessToken && saved.email && saved.expiresAt > Date.now()) {
+          authState = saved;
+          applyAuthenticatedUI();
+          loadItems(true);
+        } else {
+          localStorage.removeItem(SESSION_STORAGE_KEY);
+        }
+      } catch (e) {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      }
+    }
+
+    /**
+     * 確保 Access Token 仍在有效期內；若已過期則提示重新授權
+     */
+    function ensureValidToken() {
+      if (!authState.accessToken || Date.now() >= authState.expiresAt) {
+        handleSessionExpired();
+        return false;
+      }
+      return true;
+    }
+
+    function handleSessionExpired() {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      authState = { accessToken: '', expiresAt: 0, email: '', name: '', picture: '' };
+      document.getElementById('appMainSection').classList.add('hidden');
+      document.getElementById('authSection').classList.remove('hidden');
+      showModal('登入授權已逾時', '為了保護您的日曆安全，Google 授權已過期，請重新點擊登入按鈕。', 'warning');
+    }
+
+    /**
+     * 更新登入後的頂部帳號資訊與顯示主畫面
+     */
+    function applyAuthenticatedUI() {
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('appMainSection').classList.remove('hidden');
+
+      document.getElementById('userNameText').textContent = authState.name;
+      document.getElementById('userEmailText').textContent = authState.email;
+
+      const avatarImg = document.getElementById('userAvatarImg');
+      const avatarFallback = document.getElementById('userAvatarFallback');
+
+      if (authState.picture) {
+        avatarImg.src = authState.picture;
+        avatarImg.classList.remove('hidden');
+        avatarFallback.classList.add('hidden');
+      } else {
+        avatarImg.classList.add('hidden');
+        avatarFallback.classList.remove('hidden');
+        avatarFallback.textContent = (authState.name || 'U').charAt(0).toUpperCase();
+      }
+    }
+
+    /**
+     * 切換帳號 / 登出確認視窗
+     */
+    function confirmLogout() {
+      showModal(
+        '要切換帳號或登出嗎？',
+        '登出後畫面會回到歡迎頁，您可以隨時改用其他 Google 帳號登入並寫入對應的日曆。',
+        'confirm',
+        function() {
+          localStorage.removeItem(SESSION_STORAGE_KEY);
+          authState = { accessToken: '', expiresAt: 0, email: '', name: '', picture: '' };
+          cachedItems = [];
+          document.getElementById('itemCountBadge').textContent = '0';
+          document.getElementById('appMainSection').classList.add('hidden');
+          document.getElementById('authSection').classList.remove('hidden');
+          switchTab('add');
+        },
+        '確定登出'
+      );
+    }
+
+    /**
+     * 直接呼叫 Google Calendar REST API 建立該使用者的個人日曆事件
+     */
+    async function createPersonalCalendarEvent(itemName, expiryDateStr, remindDays, note) {
+      // 組合瀏覽器當地時區偏移量（例如台灣 +08:00），確保於使用者當地時間 09:00 提醒
+      const tzOffsetMin = -new Date().getTimezoneOffset();
+      const sign = tzOffsetMin >= 0 ? '+' : '-';
+      const pad = function(n) { return String(Math.floor(Math.abs(n))).padStart(2, '0'); };
+      const offsetIso = sign + pad(tzOffsetMin / 60) + ':' + pad(tzOffsetMin % 60);
+
+      const startDateTime = expiryDateStr + 'T09:00:00' + offsetIso;
+      const endDateTime = expiryDateStr + 'T09:30:00' + offsetIso;
+
+      const overrides = [
+        { method: 'popup', minutes: remindDays * 24 * 60 }
+      ];
+      if (remindDays > 0) {
+        overrides.push({ method: 'popup', minutes: 0 });
+      }
+
+      const eventBody = {
+        summary: '【效期提醒】' + itemName,
+        description: [
+          '📦 物品名稱：' + itemName,
+          '📅 使用期限：' + expiryDateStr,
+          '🔔 提醒設定：' + (remindDays === 0 ? '到期當天提醒' : '提前 ' + remindDays + ' 天提醒'),
+          '📝 備註說明：' + (note || '無')
+        ].join('\n'),
+        start: { dateTime: startDateTime },
+        end: { dateTime: endDateTime },
+        reminders: {
+          useDefault: false,
+          overrides: overrides
+        }
+      };
+
+      const res = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + authState.accessToken,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(eventBody)
+      });
+
+      if (res.status === 401) {
+        handleSessionExpired();
+        throw new Error('登入憑證已過期，請重新登入');
+      }
+
+      if (!res.ok) {
+        const errData = await res.json().catch(function() { return {}; });
+        const errMsg = (errData.error && errData.error.message) ? errData.error.message : ('HTTP ' + res.status);
+        throw new Error('寫入 Google 日曆失敗：' + errMsg);
+      }
+
+      return await res.json();
+    }
+
+    /**
+     * 直接呼叫 Google Calendar REST API 移除該使用者日曆上的事件
+     */
+    async function deletePersonalCalendarEvent(eventId) {
+      if (!eventId) return;
+      const res = await fetch(
+        'https://www.googleapis.com/calendar/v3/calendars/primary/events/' + encodeURIComponent(eventId),
+        {
+          method: 'DELETE',
+          headers: { 'Authorization': 'Bearer ' + authState.accessToken }
+        }
+      );
+      // 204 (成功刪除) / 404 或 410 (使用者已手動從日曆刪除) 皆視為正常完成
+      if (res.status === 401) {
+        handleSessionExpired();
+        throw new Error('登入憑證已過期，請重新登入');
+      }
+    }
+
+    /**
+     * 統一呼叫 GAS 後端試算表資料庫 API（附帶 accessToken 供後端反查真實信箱）
+     */
+    async function callGasApi(action, payloadData) {
+      const bodyObj = Object.assign({}, payloadData || {}, {
+        action: action,
+        accessToken: authState.accessToken
+      });
+
+      const response = await fetch(appConfig.apiUrl, {
         method: 'POST',
         redirect: 'follow',
         headers: {
@@ -818,14 +1242,19 @@
       });
 
       if (!response.ok) {
-        throw new Error('伺服器回應異常（HTTP ' + response.status + '）');
+        throw new Error('資料庫伺服器回應異常（HTTP ' + response.status + '）');
       }
 
-      return await response.json();
+      const json = await response.json();
+      if (json && json.authExpired) {
+        handleSessionExpired();
+        throw new Error('Google 登入授權已過期');
+      }
+      return json;
     }
 
     /**
-     * 切換「新增提醒」與「物品清單」分頁
+     * 切換「新增提醒」與「我的清單」分頁
      */
     function switchTab(tabName) {
       const isAdd = (tabName === 'add');
@@ -834,22 +1263,16 @@
       document.getElementById('sectionAdd').classList.toggle('hidden', !isAdd);
       document.getElementById('sectionList').classList.toggle('hidden', isAdd);
 
-      if (!isAdd) {
+      if (!isAdd && authState.accessToken) {
         loadItems(false);
       }
     }
 
-    /**
-     * 點擊快速提前天數按鈕
-     */
     function selectRemindDays(days) {
       document.getElementById('remindDaysInput').value = days;
       highlightQuickDayChip(days);
     }
 
-    /**
-     * 手動輸入自訂提前天數時同步膠囊按鈕高亮狀態
-     */
     function handleCustomDayInput(val) {
       const num = parseInt(val, 10);
       highlightQuickDayChip(isNaN(num) ? -1 : num);
@@ -865,12 +1288,8 @@
 
     /**
      * 通用自訂模態視窗 (嚴禁使用原生 alert / confirm / prompt)
-     * @param {string} title - 視窗標題
-     * @param {string} message - 訊息內容
-     * @param {string} type - 'success' | 'error' | 'warning' | 'confirm'
-     * @param {Function} [onConfirm] - 當 type 為 'confirm' 時點擊確認執行的回呼
      */
-    function showModal(title, message, type, onConfirm) {
+    function showModal(title, message, type, onConfirm, customConfirmText) {
       const backdrop = document.getElementById('customModal');
       const card = document.getElementById('modalCard');
       const icon = document.getElementById('modalIcon');
@@ -893,9 +1312,10 @@
 
       if (modalType === 'confirm') {
         confirmActionCallback = (typeof onConfirm === 'function') ? onConfirm : null;
+        confirmButtonLabel = customConfirmText || '確定移除';
         actionsEl.innerHTML =
           '<button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal()">先不要</button>' +
-          '<button type="button" class="modal-btn modal-btn-danger" onclick="executeConfirmModal()">確定移除</button>';
+          '<button type="button" class="modal-btn modal-btn-danger" onclick="executeConfirmModal()">' + escapeHtml(confirmButtonLabel) + '</button>';
       } else {
         confirmActionCallback = null;
         actionsEl.innerHTML =
@@ -917,10 +1337,11 @@
     }
 
     /**
-     * 表單送出：驗證並透過 fetch 呼叫 GAS API
+     * 表單送出：1. 寫入使用者個人 Google 日曆 ➔ 2. 寫入 GAS 試算表資料庫
      */
     async function handleFormSubmit(event) {
       event.preventDefault();
+      if (!ensureValidToken()) return;
 
       const itemName = document.getElementById('itemName').value.trim();
       const expiryDate = document.getElementById('expiryDate').value;
@@ -945,44 +1366,57 @@
 
       const submitBtn = document.getElementById('submitBtn');
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span class="spinner"></span><span>正在寫入日曆與試算表...</span>';
+      submitBtn.innerHTML = '<span class="spinner"></span><span>正在寫入您的日曆...</span>';
+
+      let createdEventId = '';
 
       try {
+        // 第一步：寫入登入者自己的 Google 日曆
+        const calEvent = await createPersonalCalendarEvent(itemName, expiryDate, remindDays, note);
+        createdEventId = calEvent.id || '';
+
+        // 第二步：寫入 GAS 雲端試算表資料庫
         const res = await callGasApi('addItem', {
           itemName: itemName,
           expiryDate: expiryDate,
           remindDays: remindDays,
-          note: note
+          note: note,
+          eventId: createdEventId
         });
 
         if (res && res.success) {
-          showModal('建立成功！', res.message, 'success');
+          showModal('建立成功！', '已將「' + itemName + '」寫入 ' + authState.email + ' 的日曆與清單！', 'success');
           document.getElementById('itemName').value = '';
           document.getElementById('itemNote').value = '';
           loadItems(true);
         } else {
-          showModal('無法建立提醒', (res && res.message) ? res.message : '發生未預期的錯誤。', 'error');
+          // 若資料庫寫入失敗，自動回滾剛建立的日曆事件，保持資料一致
+          if (createdEventId) {
+            await deletePersonalCalendarEvent(createdEventId).catch(function() {});
+          }
+          showModal('無法儲存紀錄', (res && res.message) ? res.message : '寫入資料庫失敗。', 'error');
         }
       } catch (err) {
-        showModal('連線發生錯誤', '無法與 GAS API 通訊：' + err.message, 'error');
+        showModal('執行發生錯誤', err.message, 'error');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = '<span>寫入日曆並建立提醒</span>';
+        submitBtn.innerHTML = '<span>寫入我的日曆並建立提醒</span>';
       }
     }
 
     /**
-     * 向 GAS API 載入已登錄物品清單
-     * @param {boolean} silent - 若為 true 則僅背景更新數量不閃爍載入畫面
+     * 向 GAS API 載入「目前登入帳號」專屬的物品清單
      */
     async function loadItems(silent) {
+      if (!authState.accessToken || Date.now() >= authState.expiresAt) return;
+
       const container = document.getElementById('itemsContainer');
       const summaryText = document.getElementById('listSummaryText');
 
       if (!silent) {
-        summaryText.textContent = '正在讀取資料...';
+        summaryText.textContent = '正在讀取您的專屬清單...';
         container.innerHTML =
-          '<div class="empty-box"><div class="spinner spinner-dark"></div><p style="margin:10px 0 0;">正在翻閱效期筆記本...</p></div>';
+          '<div class="empty-box"><div class="spinner spinner-dark"></div><p style="margin:10px 0 0;">正在翻閱您的效期筆記本...</p></div>';
       }
 
       try {
@@ -1014,7 +1448,7 @@
         container.innerHTML =
           '<div class="empty-box">' +
             '<div style="font-size:2rem;margin-bottom:8px;">🌿</div>' +
-            '<div style="font-weight:700;color:#4A4238;margin-bottom:4px;">目前還沒有登錄任何物品</div>' +
+            '<div style="font-weight:700;color:#4A4238;margin-bottom:4px;">您目前還沒有登錄任何物品</div>' +
             '<div style="font-size:0.85rem;">切換到「新增提醒」記下第一筆物品吧！</div>' +
           '</div>';
         return;
@@ -1038,7 +1472,10 @@
           '</div>' +
           (item.note ? '<div class="item-note">' + escapeHtml(item.note) + '</div>' : '') +
           '<div class="item-actions">' +
-            '<button type="button" class="remove-btn" onclick="confirmRemoveItem(\'' + escapeJsStr(item.recordId) + '\', \'' + escapeJsStr(item.itemName) + '\')">✓ 已用完 / 移除提醒</button>' +
+            '<button type="button" class="remove-btn" onclick="confirmRemoveItem(\'' +
+              escapeJsStr(item.recordId) + '\', \'' +
+              escapeJsStr(item.itemName) + '\', \'' +
+              escapeJsStr(item.eventId || '') + '\')">✓ 已用完 / 移除提醒</button>' +
           '</div>' +
         '</div>';
       });
@@ -1046,9 +1483,6 @@
       container.innerHTML = html;
     }
 
-    /**
-     * 計算剩餘天數文字與配色樣式
-     */
     function getRemainingBadgeInfo(days) {
       if (days < 0) {
         return { label: '已過期 ' + Math.abs(days) + ' 天', cssClass: 'days-urgent' };
@@ -1066,21 +1500,30 @@
     }
 
     /**
-     * 彈出自訂確認視窗，確認後刪除日曆提醒與更新試算表狀態
+     * 確認移除：同步刪除該使用者個人日曆事件與更新試算表狀態
      */
-    function confirmRemoveItem(recordId, itemName) {
+    function confirmRemoveItem(recordId, itemName, eventId) {
+      if (!ensureValidToken()) return;
+
       showModal(
         '確定要移除嗎？',
-        '移除「' + itemName + '」後，也會一併取消 Google 日曆上的效期提醒喔！',
+        '移除「' + itemName + '」後，也會一併從您的 Google 日曆取消效期提醒喔！',
         'confirm',
         function() {
-          performRemoveItem(recordId);
-        }
+          performRemoveItem(recordId, eventId);
+        },
+        '確定移除'
       );
     }
 
-    async function performRemoveItem(recordId) {
+    async function performRemoveItem(recordId, eventId) {
       try {
+        // 1. 先從使用者自己的 Google 日曆刪除事件
+        if (eventId) {
+          await deletePersonalCalendarEvent(eventId);
+        }
+
+        // 2. 更新試算表紀錄狀態為「已移除」
         const res = await callGasApi('deleteItem', { recordId: recordId });
         if (res && res.success) {
           showModal('已移除物品', res.message, 'success');
@@ -1093,7 +1536,6 @@
       }
     }
 
-    // XSS 安全跳脫輔助函式
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
