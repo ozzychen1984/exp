@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>食物效期小管家</title>
+  <!-- 載入 Google Fonts Noto Sans TC（無襯線字體，不使用標楷體） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-paper: #FAF6EE;
+      --card-paper: #FFFDF8;
+      --ink-main: #4A4238;
+      --ink-sub: #84796B;
+      --border-sketch: #CEBFA9;
+      --sage-main: #7C9A82;
+      --sage-dark: #638069;
+      --sage-light: #EAF1EC;
+      --apricot-main: #E29578;
+      --apricot-light: #FCEEE8;
+      --mustard-main: #DDA15E;
+      --mustard-light: #FDF4E7;
+      --danger-main: #D66853;
+      --danger-light: #FDECE8;
+      --tape-color: rgba(226, 206, 177, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      color: var(--ink-main);
+      background-color: var(--bg-paper);
+      /* 紙質感細微圓點與柔和漸層紋理 */
+      background-image:
+        radial-gradient(#DED3C1 1px, transparent 1px),
+        radial-gradient(#EAE1D3 1px, var(--bg-paper) 1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* 頂部溫馨手繪標題區 */
+    .header-box {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-top: 6px;
+    }
+
+    .header-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 54px;
+      height: 54px;
+      background: var(--sage-light);
+      border: 2px dashed var(--sage-main);
+      border-radius: 60% 40% 55% 45% / 45% 55% 40% 60%;
+      margin-bottom: 8px;
+    }
+
+    .header-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: 0.5px;
+      color: var(--ink-main);
+    }
+
+    .header-subtitle {
+      font-size: 0.88rem;
+      color: var(--ink-sub);
+      margin: 5px 0 0 0;
+    }
+
+    /* 手繪風雙分頁切換列 */
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+      background: #EFE7DA;
+      padding: 6px;
+      border-radius: 18px 22px 19px 21px;
+      border: 1.5px solid var(--border-sketch);
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+      border-radius: 14px 17px 15px 16px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--card-paper);
+      color: var(--ink-main);
+      box-shadow: 2px 3px 0px var(--border-sketch);
+      border: 1.5px solid var(--border-sketch);
+    }
+
+    .count-badge {
+      background: var(--apricot-main);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 1px 7px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+
+    /* 紙張卡片與紙膠帶裝飾 */
+    .paper-card {
+      position: relative;
+      background: var(--card-paper);
+      border: 2px solid var(--ink-main);
+      border-radius: 22px 16px 24px 18px / 18px 24px 16px 22px;
+      padding: 26px 20px 22px;
+      box-shadow: 4px 5px 0px rgba(74, 66, 56, 0.14);
+    }
+
+    .paper-card::before {
+      content: '';
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.8deg);
+      width: 96px;
+      height: 22px;
+      background: var(--tape-color);
+      border-left: 2px dotted rgba(255,255,255,0.7);
+      border-right: 2px dotted rgba(255,255,255,0.7);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    /* 表單元素樣式 */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 7px;
+      color: var(--ink-main);
+    }
+
+    .required-dot {
+      color: var(--apricot-main);
+      font-size: 1rem;
+    }
+
+    .hand-input,
+    .hand-select,
+    .hand-textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--ink-main);
+      background: #FAF7F2;
+      border: 1.8px solid var(--border-sketch);
+      border-radius: 14px 17px 15px 16px;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .hand-input:focus,
+    .hand-select:focus,
+    .hand-textarea:focus {
+      border-color: var(--sage-main);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(124, 154, 130, 0.18);
+    }
+
+    .hand-textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    /* 快速提前天數選擇膠囊按鈕 */
+    .quick-days-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .day-chip {
+      border: 1.5px dashed var(--border-sketch);
+      background: #FAF7F2;
+      color: var(--ink-sub);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 8px 4px;
+      border-radius: 12px 14px 11px 15px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .day-chip.selected {
+      border-style: solid;
+      border-color: var(--sage-dark);
+      background: var(--sage-light);
+      color: var(--sage-dark);
+      font-weight: 700;
+      box-shadow: 1px 2px 0px rgba(99, 128, 105, 0.25);
+    }
+
+    .custom-day-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #FAF7F2;
+      border: 1.5px solid var(--border-sketch);
+      border-radius: 13px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      color: var(--ink-sub);
+    }
+
+    .custom-day-input {
+      width: 64px;
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      border: 1.5px solid var(--border-sketch);
+      border-radius: 8px;
+      padding: 4px 6px;
+      background: #fff;
+      outline: none;
+    }
+
+    .custom-day-input:focus {
+      border-color: var(--sage-main);
+    }
+
+    .hint-text {
+      font-size: 0.8rem;
+      color: var(--ink-sub);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .dashed-divider {
+      border: none;
+      border-top: 1.5px dashed var(--border-sketch);
+      margin: 20px 0;
+    }
+
+    /* 送出主按鈕 */
+    .submit-btn {
+      width: 100%;
+      border: 2px solid var(--ink-main);
+      background: var(--sage-main);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 13px 18px;
+      border-radius: 16px 20px 18px 15px;
+      box-shadow: 3px 4px 0px var(--ink-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s;
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 2px 0px var(--ink-main);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* 物品清單區塊 */
+    .hidden {
+      display: none !important;
+    }
+
+    .list-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+
+    .list-summary {
+      font-size: 0.88rem;
+      color: var(--ink-sub);
+      font-weight: 500;
+    }
+
+    .refresh-btn {
+      border: 1.5px solid var(--border-sketch);
+      background: var(--card-paper);
+      color: var(--ink-main);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 99px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .items-container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .item-card {
+      background: var(--card-paper);
+      border: 1.8px solid var(--ink-main);
+      border-radius: 18px 15px 20px 16px;
+      padding: 15px 16px;
+      box-shadow: 3px 4px 0px rgba(74, 66, 56, 0.12);
+      position: relative;
+      transition: transform 0.15s ease;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .item-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 0;
+      word-break: break-word;
+      line-height: 1.35;
+    }
+
+    /* 剩餘天數狀態標籤 */
+    .days-tag {
+      flex-shrink: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 12px 10px 13px 9px;
+      border: 1.5px solid currentColor;
+      white-space: nowrap;
+    }
+
+    .days-safe {
+      background: var(--sage-light);
+      color: var(--sage-dark);
+    }
+
+    .days-soon {
+      background: var(--mustard-light);
+      color: #B5762A;
+    }
+
+    .days-urgent {
+      background: var(--danger-light);
+      color: var(--danger-main);
+    }
+
+    .item-meta {
+      font-size: 0.86rem;
+      color: var(--ink-sub);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .item-note {
+      font-size: 0.86rem;
+      color: var(--ink-main);
+      background: #F7F2E9;
+      border-left: 3px solid var(--border-sketch);
+      padding: 6px 10px;
+      border-radius: 0 8px 8px 0;
+      margin: 8px 0 10px;
+      word-break: break-word;
+    }
+
+    .item-actions {
+      display: flex;
+      justify-content: flex-end;
+      border-top: 1px dashed #E5DAC8;
+      padding-top: 9px;
+      margin-top: 6px;
+    }
+
+    .remove-btn {
+      border: 1.5px solid #E2B8AE;
+      background: #FFF7F5;
+      color: var(--danger-main);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .remove-btn:active {
+      background: var(--danger-light);
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--card-paper);
+      border: 2px dashed var(--border-sketch);
+      border-radius: 20px;
+      color: var(--ink-sub);
+    }
+
+    /* 載入小動畫 */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+    }
+
+    .spinner-dark {
+      border-color: rgba(124, 154, 130, 0.25);
+      border-top-color: var(--sage-dark);
+      width: 26px;
+      height: 26px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* =========================================
+       自訂 HTML Modal 模態視窗 (嚴禁原生 alert/confirm)
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 50, 40, 0.45);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .modal-backdrop.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 340px;
+      background: var(--card-paper);
+      border: 2px solid var(--ink-main);
+      border-radius: 22px 18px 24px 16px;
+      padding: 24px 20px 20px;
+      box-shadow: 5px 6px 0px var(--ink-main);
+      text-align: center;
+      transform: scale(0.86) translateY(12px);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-backdrop.show .modal-box {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-badge {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 55% 45% 50% 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      border: 2px dashed currentColor;
+    }
+
+    .modal-type-success .modal-badge {
+      background: var(--sage-light);
+      color: var(--sage-dark);
+    }
+
+    .modal-type-error .modal-badge {
+      background: var(--danger-light);
+      color: var(--danger-main);
+    }
+
+    .modal-type-warning .modal-badge,
+    .modal-type-confirm .modal-badge {
+      background: var(--mustard-light);
+      color: #B5762A;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--ink-main);
+    }
+
+    .modal-message {
+      font-size: 0.93rem;
+      color: var(--ink-sub);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      word-break: break-word;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .modal-btn {
+      flex: 1;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 13px 15px 12px 14px;
+      border: 1.8px solid var(--ink-main);
+      cursor: pointer;
+      box-shadow: 2px 3px 0px var(--ink-main);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .modal-btn:active {
+      transform: translate(1px, 2px);
+      box-shadow: 1px 1px 0px var(--ink-main);
+    }
+
+    .modal-btn-primary {
+      background: var(--sage-main);
+      color: #fff;
+    }
+
+    .modal-btn-danger {
+      background: var(--apricot-main);
+      color: #fff;
+    }
+
+    .modal-btn-cancel {
+      background: #F2ECE1;
+      color: var(--ink-main);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- 頂部手繪風標題 -->
+    <header class="header-box">
+      <div class="header-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#638069" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="17" rx="3"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+          <path d="M9 15l2 2 4-4"></path>
+        </svg>
+      </div>
+      <h1 class="header-title">食物效期小管家</h1>
+      <p class="header-subtitle">記錄食物效期，自動寫入日曆提醒</p>
+    </header>
+
+    <!-- 分頁切換按鈕 -->
+    <nav class="nav-tabs">
+      <button type="button" class="tab-btn active" id="tabAddBtn" onclick="switchTab('add')">
+        <span>✏️ 新增提醒</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabListBtn" onclick="switchTab('list')">
+        <span>📋 物品清單</span>
+        <span class="count-badge" id="itemCountBadge">0</span>
+      </button>
+    </nav>
+
+    <!-- 分頁 1：新增物品表單 -->
+    <section id="sectionAdd">
+      <div class="paper-card">
+        <form id="expiryForm" onsubmit="handleFormSubmit(event)" novalidate>
+          <!-- 物品名稱 -->
+          <div class="form-group">
+            <label class="form-label" for="itemName">
+              <span>📦 物品名稱</span>
+              <span class="required-dot">*</span>
+            </label>
+            <input
+              type="text"
+              id="itemName"
+              class="hand-input"
+              placeholder="例如：零食、茶包、調味料..."
+              maxlength="60"
+            >
+          </div>
+
+          <!-- 使用期限 -->
+          <div class="form-group">
+            <label class="form-label" for="expiryDate">
+              <span>📅 使用期限</span>
+              <span class="required-dot">*</span>
+            </label>
+            <input
+              type="date"
+              id="expiryDate"
+              class="hand-input"
+            >
+          </div>
+
+          <!-- 提前提醒天數 -->
+          <div class="form-group">
+            <label class="form-label" for="remindDaysInput">
+              <span>🔔 提前幾天提醒我？</span>
+            </label>
+            <div class="quick-days-grid" id="quickDaysGrid">
+              <button type="button" class="day-chip" data-days="0" onclick="selectRemindDays(0)">當天</button>
+              <button type="button" class="day-chip" data-days="1" onclick="selectRemindDays(1)">提前 1 天</button>
+              <button type="button" class="day-chip selected" data-days="3" onclick="selectRemindDays(3)">提前 3 天</button>
+              <button type="button" class="day-chip" data-days="7" onclick="selectRemindDays(7)">提前 7 天</button>
+            </div>
+            <div class="custom-day-row">
+              <span>自訂提前天數：</span>
+              <input
+                type="number"
+                id="remindDaysInput"
+                class="custom-day-input"
+                min="0"
+                max="28"
+                value="3"
+                oninput="handleCustomDayInput(this.value)"
+              >
+              <span>天前（0～28 天）</span>
+            </div>
+            <div class="hint-text">
+              💡 系統將於到期日 09:00 建立 Google 日曆事件，並依設定天數自動推播提醒。
+            </div>
+          </div>
+
+          <!-- 備註說明 -->
+          <div class="form-group">
+            <label class="form-label" for="itemNote">
+              <span>📝 備註說明（選填）</span>
+            </label>
+            <textarea
+              id="itemNote"
+              class="hand-textarea"
+              placeholder="例如：放在冰箱中層、開封後一週內用完..."
+              maxlength="200"
+            ></textarea>
+          </div>
+
+          <hr class="dashed-divider">
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            <span>寫入日曆並建立提醒</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 分頁 2：已登錄物品清單（含剩餘天數顯示） -->
+    <section id="sectionList" class="hidden">
+      <div class="list-toolbar">
+        <span class="list-summary" id="listSummaryText">正在整理清單...</span>
+        <button type="button" class="refresh-btn" onclick="loadItems(false)">🔄 重新整理</button>
+      </div>
+
+      <div id="itemsContainer" class="items-container"></div>
+    </section>
+  </div>
+
+  <!-- 自訂通用模態視窗 (Modal) -->
+  <div id="customModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="modalCard" class="modal-box modal-type-success">
+      <div id="modalIcon" class="modal-badge">✓</div>
+      <h2 id="modalTitle" class="modal-title">提示標題</h2>
+      <p id="modalMessage" class="modal-message">提示內容</p>
+      <div id="modalActions" class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-primary" onclick="closeModal()">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 全域狀態管理
+    let gasApiUrl = '';
+    let cachedItems = [];
+    let confirmActionCallback = null;
+
+    // 頁面初始化：設定預設日期 ➔ 讀取 config.json ➔ 載入物品數量
+    document.addEventListener('DOMContentLoaded', async function() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      document.getElementById('expiryDate').value = yyyy + '-' + mm + '-' + dd;
+
+      const configLoaded = await loadAppConfig();
+      if (configLoaded) {
+        loadItems(true);
+      }
+    });
+
+    /**
+     * 讀取同目錄下的 config.json 取得 GAS API 網址
+     */
+    async function loadAppConfig() {
+      try {
+        const response = await fetch('./config.json?t=' + Date.now(), {
+          cache: 'no-store'
+        });
+
+        if (!response.ok) {
+          throw new Error('找不到 config.json 設定檔（HTTP ' + response.status + '）');
+        }
+
+        const config = await response.json();
+        const url = (config && config.apiUrl) ? String(config.apiUrl).trim() : '';
+
+        if (!url || url.indexOf('https://script.google.com/') !== 0 || url.indexOf('請替換') !== -1) {
+          showModal(
+            '尚未設定 API 網址',
+            '請打開 config.json，將 apiUrl 替換為您部署後的 Google Apps Script 網頁應用程式網址（以 /exec 結尾）。',
+            'warning'
+          );
+          return false;
+        }
+
+        gasApiUrl = url;
+        return true;
+      } catch (err) {
+        showModal(
+          '無法讀取 config.json',
+          '請確認 config.json 與 index.html 位於網路空間的同一個資料夾，且透過 http/https 網址開啟（' + err.message + '）。',
+          'error'
+        );
+        return false;
+      }
+    }
+
+    /**
+     * 統一呼叫 GAS 後端 API 輔助函式
+     * 使用 text/plain;charset=utf-8 可避免瀏覽器觸發 CORS OPTIONS 預檢請求
+     */
+    async function callGasApi(action, payloadData) {
+      if (!gasApiUrl) {
+        const ok = await loadAppConfig();
+        if (!ok) {
+          throw new Error('API 網址尚未完成設定');
+        }
+      }
+
+      const bodyObj = Object.assign({}, payloadData || {}, { action: action });
+
+      const response = await fetch(gasApiUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(bodyObj)
+      });
+
+      if (!response.ok) {
+        throw new Error('伺服器回應異常（HTTP ' + response.status + '）');
+      }
+
+      return await response.json();
+    }
+
+    /**
+     * 切換「新增提醒」與「物品清單」分頁
+     */
+    function switchTab(tabName) {
+      const isAdd = (tabName === 'add');
+      document.getElementById('tabAddBtn').classList.toggle('active', isAdd);
+      document.getElementById('tabListBtn').classList.toggle('active', !isAdd);
+      document.getElementById('sectionAdd').classList.toggle('hidden', !isAdd);
+      document.getElementById('sectionList').classList.toggle('hidden', isAdd);
+
+      if (!isAdd) {
+        loadItems(false);
+      }
+    }
+
+    /**
+     * 點擊快速提前天數按鈕
+     */
+    function selectRemindDays(days) {
+      document.getElementById('remindDaysInput').value = days;
+      highlightQuickDayChip(days);
+    }
+
+    /**
+     * 手動輸入自訂提前天數時同步膠囊按鈕高亮狀態
+     */
+    function handleCustomDayInput(val) {
+      const num = parseInt(val, 10);
+      highlightQuickDayChip(isNaN(num) ? -1 : num);
+    }
+
+    function highlightQuickDayChip(days) {
+      const chips = document.querySelectorAll('.day-chip');
+      chips.forEach(function(chip) {
+        const chipDays = parseInt(chip.getAttribute('data-days'), 10);
+        chip.classList.toggle('selected', chipDays === days);
+      });
+    }
+
+    /**
+     * 通用自訂模態視窗 (嚴禁使用原生 alert / confirm / prompt)
+     * @param {string} title - 視窗標題
+     * @param {string} message - 訊息內容
+     * @param {string} type - 'success' | 'error' | 'warning' | 'confirm'
+     * @param {Function} [onConfirm] - 當 type 為 'confirm' 時點擊確認執行的回呼
+     */
+    function showModal(title, message, type, onConfirm) {
+      const backdrop = document.getElementById('customModal');
+      const card = document.getElementById('modalCard');
+      const icon = document.getElementById('modalIcon');
+      const titleEl = document.getElementById('modalTitle');
+      const msgEl = document.getElementById('modalMessage');
+      const actionsEl = document.getElementById('modalActions');
+
+      const modalType = type || 'success';
+      card.className = 'modal-box modal-type-' + modalType;
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+
+      const iconMap = {
+        success: '✓',
+        error: '!',
+        warning: '🔔',
+        confirm: '?'
+      };
+      icon.textContent = iconMap[modalType] || '✓';
+
+      if (modalType === 'confirm') {
+        confirmActionCallback = (typeof onConfirm === 'function') ? onConfirm : null;
+        actionsEl.innerHTML =
+          '<button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal()">先不要</button>' +
+          '<button type="button" class="modal-btn modal-btn-danger" onclick="executeConfirmModal()">確定移除</button>';
+      } else {
+        confirmActionCallback = null;
+        actionsEl.innerHTML =
+          '<button type="button" class="modal-btn modal-btn-primary" onclick="closeModal()">好的</button>';
+      }
+
+      backdrop.classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('customModal').classList.remove('show');
+    }
+
+    function executeConfirmModal() {
+      const cb = confirmActionCallback;
+      confirmActionCallback = null;
+      closeModal();
+      if (cb) cb();
+    }
+
+    /**
+     * 表單送出：驗證並透過 fetch 呼叫 GAS API
+     */
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+
+      const itemName = document.getElementById('itemName').value.trim();
+      const expiryDate = document.getElementById('expiryDate').value;
+      const rawDays = document.getElementById('remindDaysInput').value;
+      const note = document.getElementById('itemNote').value.trim();
+
+      if (!itemName) {
+        showModal('還沒填寫名稱喔', '請輸入要提醒的「物品名稱」，例如鮮奶或護照。', 'warning');
+        return;
+      }
+
+      if (!expiryDate) {
+        showModal('請選擇使用期限', '請點選日期欄位，設定物品的到期日。', 'warning');
+        return;
+      }
+
+      const remindDays = parseInt(rawDays, 10);
+      if (isNaN(remindDays) || remindDays < 0 || remindDays > 28) {
+        showModal('提醒天數超出範圍', 'Google 日曆彈出提醒支援 0 到 28 天前，請輸入 0～28 之間的數字。', 'warning');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner"></span><span>正在寫入日曆與試算表...</span>';
+
+      try {
+        const res = await callGasApi('addItem', {
+          itemName: itemName,
+          expiryDate: expiryDate,
+          remindDays: remindDays,
+          note: note
+        });
+
+        if (res && res.success) {
+          showModal('建立成功！', res.message, 'success');
+          document.getElementById('itemName').value = '';
+          document.getElementById('itemNote').value = '';
+          loadItems(true);
+        } else {
+          showModal('無法建立提醒', (res && res.message) ? res.message : '發生未預期的錯誤。', 'error');
+        }
+      } catch (err) {
+        showModal('連線發生錯誤', '無法與 GAS API 通訊：' + err.message, 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>寫入日曆並建立提醒</span>';
+      }
+    }
+
+    /**
+     * 向 GAS API 載入已登錄物品清單
+     * @param {boolean} silent - 若為 true 則僅背景更新數量不閃爍載入畫面
+     */
+    async function loadItems(silent) {
+      const container = document.getElementById('itemsContainer');
+      const summaryText = document.getElementById('listSummaryText');
+
+      if (!silent) {
+        summaryText.textContent = '正在讀取資料...';
+        container.innerHTML =
+          '<div class="empty-box"><div class="spinner spinner-dark"></div><p style="margin:10px 0 0;">正在翻閱效期筆記本...</p></div>';
+      }
+
+      try {
+        const res = await callGasApi('getItems');
+        if (res && res.success) {
+          cachedItems = res.items || [];
+          document.getElementById('itemCountBadge').textContent = cachedItems.length;
+          renderItemList(cachedItems);
+        } else if (!silent) {
+          showModal('讀取失敗', (res && res.message) ? res.message : '無法取得物品清單。', 'error');
+        }
+      } catch (err) {
+        if (!silent) {
+          container.innerHTML = '<div class="empty-box">讀取失敗，請點擊上方「重新整理」再試一次。</div>';
+          showModal('讀取發生錯誤', err.message, 'error');
+        }
+      }
+    }
+
+    /**
+     * 渲染物品清單與剩餘天數徽章
+     */
+    function renderItemList(items) {
+      const container = document.getElementById('itemsContainer');
+      const summaryText = document.getElementById('listSummaryText');
+
+      if (!items || items.length === 0) {
+        summaryText.textContent = '目前共有 0 件登錄物品';
+        container.innerHTML =
+          '<div class="empty-box">' +
+            '<div style="font-size:2rem;margin-bottom:8px;">🌿</div>' +
+            '<div style="font-weight:700;color:#4A4238;margin-bottom:4px;">目前還沒有登錄任何物品</div>' +
+            '<div style="font-size:0.85rem;">切換到「新增提醒」記下第一筆物品吧！</div>' +
+          '</div>';
+        return;
+      }
+
+      summaryText.textContent = '共登錄 ' + items.length + ' 件物品（依到期日排序）';
+
+      let html = '';
+      items.forEach(function(item) {
+        const badge = getRemainingBadgeInfo(item.remainingDays);
+        const remindText = item.remindDays === 0 ? '當天 09:00 提醒' : ('提前 ' + item.remindDays + ' 天提醒');
+
+        html += '<div class="item-card">' +
+          '<div class="item-top">' +
+            '<h3 class="item-title">' + escapeHtml(item.itemName) + '</h3>' +
+            '<span class="days-tag ' + badge.cssClass + '">' + badge.label + '</span>' +
+          '</div>' +
+          '<div class="item-meta">' +
+            '<span>📅 期限：' + escapeHtml(item.expiryDate) + '</span>' +
+            '<span>🔔 ' + escapeHtml(remindText) + '</span>' +
+          '</div>' +
+          (item.note ? '<div class="item-note">' + escapeHtml(item.note) + '</div>' : '') +
+          '<div class="item-actions">' +
+            '<button type="button" class="remove-btn" onclick="confirmRemoveItem(\'' + escapeJsStr(item.recordId) + '\', \'' + escapeJsStr(item.itemName) + '\')">✓ 已用完 / 移除提醒</button>' +
+          '</div>' +
+        '</div>';
+      });
+
+      container.innerHTML = html;
+    }
+
+    /**
+     * 計算剩餘天數文字與配色樣式
+     */
+    function getRemainingBadgeInfo(days) {
+      if (days < 0) {
+        return { label: '已過期 ' + Math.abs(days) + ' 天', cssClass: 'days-urgent' };
+      }
+      if (days === 0) {
+        return { label: '今天到期！', cssClass: 'days-urgent' };
+      }
+      if (days <= 3) {
+        return { label: '剩餘 ' + days + ' 天', cssClass: 'days-urgent' };
+      }
+      if (days <= 7) {
+        return { label: '剩餘 ' + days + ' 天', cssClass: 'days-soon' };
+      }
+      return { label: '剩餘 ' + days + ' 天', cssClass: 'days-safe' };
+    }
+
+    /**
+     * 彈出自訂確認視窗，確認後刪除日曆提醒與更新試算表狀態
+     */
+    function confirmRemoveItem(recordId, itemName) {
+      showModal(
+        '確定要移除嗎？',
+        '移除「' + itemName + '」後，也會一併取消 Google 日曆上的效期提醒喔！',
+        'confirm',
+        function() {
+          performRemoveItem(recordId);
+        }
+      );
+    }
+
+    async function performRemoveItem(recordId) {
+      try {
+        const res = await callGasApi('deleteItem', { recordId: recordId });
+        if (res && res.success) {
+          showModal('已移除物品', res.message, 'success');
+          loadItems(false);
+        } else {
+          showModal('移除失敗', (res && res.message) ? res.message : '無法移除該筆紀錄。', 'error');
+        }
+      } catch (err) {
+        showModal('連線錯誤', err.message, 'error');
+      }
+    }
+
+    // XSS 安全跳脫輔助函式
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsStr(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '\\"');
+    }
+  </script>
+</body>
+</html>
