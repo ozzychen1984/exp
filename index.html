@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>物品效期小管家</title>
+  <title>食品效期小管家</title>
   <!-- 載入 Google Fonts Noto Sans TC（無襯線字體，不使用標楷體） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -758,9 +758,10 @@
         <div class="login-illust" aria-hidden="true">🗓️</div>
         <h2 class="login-title">連結您的個人 Google 日曆</h2>
         <p class="login-desc">
-          登入後，您登錄的食品到期提醒會直接寫入<strong>您自己的 Google 日曆</strong>，且只會顯示屬於您的物品清單。
+          登入後，您登錄的物品到期提醒會直接寫入<strong>您自己的 Google 日曆</strong>，且只會顯示屬於您的物品清單。<br>
+          <span style="font-size:0.82rem;color:#B5762A;">（授權時請記得勾選「Google 日曆」存取權限 ☑）</span>
         </p>
-        <button type="button" class="google-login-btn" id="googleLoginBtn" onclick="triggerGoogleLogin()">
+        <button type="button" class="google-login-btn" id="googleLoginBtn" onclick="triggerGoogleLogin(false)">
           <!-- Google 官方 G 圖示 -->
           <svg width="20" height="20" viewBox="0 0 48 48">
             <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -907,9 +908,10 @@
   </div>
 
   <script>
-    // 設定與登入狀態管理
-    const SESSION_STORAGE_KEY = 'EXPIRY_TRACKER_AUTH_V1';
-    const OAUTH_SCOPES = 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile';
+    // 升級為 V2 Storage Key，自動淘汰舊版可能漏勾日曆權限的快取憑證
+    const SESSION_STORAGE_KEY = 'EXPIRY_TRACKER_AUTH_V2';
+    const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
+    const OAUTH_SCOPES = CALENDAR_SCOPE + ' https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile';
 
     let appConfig = { apiUrl: '', googleClientId: '' };
     let tokenClient = null;
@@ -926,6 +928,9 @@
 
     // 頁面初始化
     document.addEventListener('DOMContentLoaded', async function() {
+      // 清除舊版 V1 快取，確保憑證具備完整日曆權限
+      localStorage.removeItem('EXPIRY_TRACKER_AUTH_V1');
+
       const today = new Date();
       const yyyy = today.getFullYear();
       const mm = String(today.getMonth() + 1).padStart(2, '0');
@@ -938,21 +943,41 @@
       // 等待 GIS SDK 載入並初始化 OAuth Token Client
       initGisClientWithRetry();
 
-      // 檢查本地是否仍有未過期的登入 Session
+      // 檢查本地是否仍有未過期且具備完整權限的登入 Session
       restoreSavedSession();
     });
 
     /**
-     * 讀取同目錄下的 config.json
+     * 讀取同目錄下的 config.json（內建 JSON 常見語法錯誤自動容錯修復）
      */
     async function loadAppConfig() {
       try {
         const response = await fetch('./config.json?t=' + Date.now(), { cache: 'no-store' });
         if (!response.ok) {
-          throw new Error('HTTP ' + response.status);
+          throw new Error('找不到檔案 (HTTP ' + response.status + ')');
         }
 
-        const cfg = await response.json();
+        let rawText = await response.text();
+
+        // 1. 移除 UTF-8 BOM 隱藏字元與單行/多行註解
+        rawText = rawText
+          .replace(/^\uFEFF/, '')
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/^\s*\/\/.*$/gm, '');
+
+        // 2. 自動修復常見手誤：全形逗號轉半形、兩行屬性之間漏寫逗號、結尾多寫逗號
+        let sanitizedText = rawText
+          .replace(/，/g, ',')
+          .replace(/"\s*\r?\n\s*"/g, '",\n"')
+          .replace(/,\s*([}\]])/g, '$1');
+
+        let cfg;
+        try {
+          cfg = JSON.parse(rawText);
+        } catch (firstErr) {
+          cfg = JSON.parse(sanitizedText);
+        }
+
         const apiUrl = (cfg && cfg.apiUrl) ? String(cfg.apiUrl).trim() : '';
         const clientId = (cfg && cfg.googleClientId) ? String(cfg.googleClientId).trim() : '';
 
@@ -979,8 +1004,8 @@
         return true;
       } catch (err) {
         showModal(
-          '無法讀取 config.json',
-          '請確認 config.json 與 index.html 位於同一資料夾，並透過網站網址開啟（' + err.message + '）。',
+          'config.json 格式有誤',
+          '請檢查 config.json 第 2 行網址結尾是否有加上英文半形逗號「,」，且雙引號皆成對（詳細訊息：' + err.message + '）。',
           'error'
         );
         return false;
@@ -1009,18 +1034,19 @@
 
     /**
      * 點擊「使用 Google 帳號登入」
+     * @param {boolean} forceConsent - 若使用者上次漏勾日曆權限，強制重新彈出權限勾選畫面
      */
-    function triggerGoogleLogin() {
+    function triggerGoogleLogin(forceConsent) {
       if (!tokenClient) {
         showModal('登入元件準備中', '請稍候 1～2 秒再點擊一次，或確認 config.json 設定是否正確。', 'warning');
         return;
       }
-      // 彈出帳號選擇與日曆權限授權視窗
-      tokenClient.requestAccessToken({ prompt: 'select_account' });
+      const promptMode = forceConsent ? 'consent select_account' : 'select_account';
+      tokenClient.requestAccessToken({ prompt: promptMode });
     }
 
     /**
-     * 收到 Google OAuth Access Token 後取得個人資料並進入主畫面
+     * 收到 Google OAuth Access Token 後，先檢查是否已勾選「Google 日曆」權限，再進入主畫面
      */
     async function handleOAuthTokenResponse(tokenResponse) {
       if (tokenResponse && tokenResponse.error) {
@@ -1028,9 +1054,28 @@
         return;
       }
 
+      // 防呆檢查：確認使用者在 Google 授權畫面確實有勾選 Google 日曆權限
+      const hasCalendarScope = google.accounts.oauth2.hasGrantedAllScopes(
+        tokenResponse,
+        CALENDAR_SCOPE
+      );
+
+      if (!hasCalendarScope) {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+        showModal(
+          '尚未勾選日曆權限喔！',
+          '剛才登入時未勾選「Google 日曆」存取權限，系統無法幫您寫入提醒。請點擊「重新授權」並在彈出視窗中將日曆權限方框打勾 ☑。',
+          'confirm',
+          function() {
+            triggerGoogleLogin(true);
+          },
+          '重新授權'
+        );
+        return;
+      }
+
       const accessToken = tokenResponse.access_token;
       const expiresInSec = parseInt(tokenResponse.expires_in, 10) || 3599;
-      // 預留 60 秒安全緩衝
       const expiresAt = Date.now() + (expiresInSec - 60) * 1000;
 
       try {
@@ -1082,7 +1127,7 @@
     }
 
     /**
-     * 確保 Access Token 仍在有效期內；若已過期則提示重新授權
+     * 確保 Access Token 仍在有效期內
      */
     function ensureValidToken() {
       if (!authState.accessToken || Date.now() >= authState.expiresAt) {
@@ -1098,6 +1143,22 @@
       document.getElementById('appMainSection').classList.add('hidden');
       document.getElementById('authSection').classList.remove('hidden');
       showModal('登入授權已逾時', '為了保護您的日曆安全，Google 授權已過期，請重新點擊登入按鈕。', 'warning');
+    }
+
+    /**
+     * 當 API 回傳 403 權限不足時，自動清除舊憑證並引導強制重新勾選日曆權限
+     */
+    function promptReauthorizeCalendar() {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      showModal(
+        '需要開啟日曆權限',
+        '目前的登入憑證缺少「Google 日曆」寫入權限。請點擊「重新授權」，並在彈出視窗中將 Google 日曆權限打勾 ☑！',
+        'confirm',
+        function() {
+          triggerGoogleLogin(true);
+        },
+        '重新授權'
+      );
     }
 
     /**
@@ -1149,7 +1210,6 @@
      * 直接呼叫 Google Calendar REST API 建立該使用者的個人日曆事件
      */
     async function createPersonalCalendarEvent(itemName, expiryDateStr, remindDays, note) {
-      // 組合瀏覽器當地時區偏移量（例如台灣 +08:00），確保於使用者當地時間 09:00 提醒
       const tzOffsetMin = -new Date().getTimezoneOffset();
       const sign = tzOffsetMin >= 0 ? '+' : '-';
       const pad = function(n) { return String(Math.floor(Math.abs(n))).padStart(2, '0'); };
@@ -1192,7 +1252,12 @@
 
       if (res.status === 401) {
         handleSessionExpired();
-        throw new Error('登入憑證已過期，請重新登入');
+        return null;
+      }
+
+      if (res.status === 403) {
+        promptReauthorizeCalendar();
+        return null;
       }
 
       if (!res.ok) {
@@ -1208,7 +1273,7 @@
      * 直接呼叫 Google Calendar REST API 移除該使用者日曆上的事件
      */
     async function deletePersonalCalendarEvent(eventId) {
-      if (!eventId) return;
+      if (!eventId) return true;
       const res = await fetch(
         'https://www.googleapis.com/calendar/v3/calendars/primary/events/' + encodeURIComponent(eventId),
         {
@@ -1216,11 +1281,19 @@
           headers: { 'Authorization': 'Bearer ' + authState.accessToken }
         }
       );
-      // 204 (成功刪除) / 404 或 410 (使用者已手動從日曆刪除) 皆視為正常完成
+
       if (res.status === 401) {
         handleSessionExpired();
-        throw new Error('登入憑證已過期，請重新登入');
+        return false;
       }
+
+      if (res.status === 403) {
+        promptReauthorizeCalendar();
+        return false;
+      }
+
+      // 204 (成功刪除) / 404 或 410 (使用者已手動從日曆刪除) 皆視為完成
+      return true;
     }
 
     /**
@@ -1349,7 +1422,7 @@
       const note = document.getElementById('itemNote').value.trim();
 
       if (!itemName) {
-        showModal('還沒填寫名稱喔', '請輸入要提醒的「物品名稱」，例如鮮奶或護照。', 'warning');
+        showModal('還沒填寫名稱喔', '請輸入要提醒的「物品名稱」，例如鮮奶或餅乾。', 'warning');
         return;
       }
 
@@ -1373,6 +1446,9 @@
       try {
         // 第一步：寫入登入者自己的 Google 日曆
         const calEvent = await createPersonalCalendarEvent(itemName, expiryDate, remindDays, note);
+        // 若因 401/403 已彈出重新授權提示，則直接中止後續流程
+        if (!calEvent) return;
+
         createdEventId = calEvent.id || '';
 
         // 第二步：寫入 GAS 雲端試算表資料庫
@@ -1520,7 +1596,8 @@
       try {
         // 1. 先從使用者自己的 Google 日曆刪除事件
         if (eventId) {
-          await deletePersonalCalendarEvent(eventId);
+          const calDeleted = await deletePersonalCalendarEvent(eventId);
+          if (!calDeleted) return;
         }
 
         // 2. 更新試算表紀錄狀態為「已移除」
