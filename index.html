@@ -375,11 +375,31 @@
       box-shadow: 1px 2px 0px rgba(99, 128, 105, 0.25);
     }
 
+    /* 動態推播提醒說明與逾時警示色 */
     .hint-text {
       font-size: 0.8rem;
       color: var(--ink-sub);
-      margin-top: 6px;
-      line-height: 1.4;
+      margin-top: 8px;
+      line-height: 1.45;
+      transition: all 0.2s ease;
+    }
+
+    .hint-text.hint-warning {
+      color: #A6681E;
+      background: var(--mustard-light);
+      border: 1px dashed var(--mustard-main);
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    .hint-text.hint-expired {
+      color: var(--danger-main);
+      background: var(--danger-light);
+      border: 1px dashed var(--danger-main);
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-weight: 500;
     }
 
     .dashed-divider {
@@ -917,7 +937,7 @@
       const dd = String(today.getDate()).padStart(2, '0');
       document.getElementById('expiryDate').value = yyyy + '-' + mm + '-' + dd;
 
-      // 初始化動態提醒日期說明
+      // 初始化動態提醒日期與逾時防呆說明
       updateRemindHint();
 
       const ok = await loadAppConfig();
@@ -928,12 +948,14 @@
     });
 
     /**
-     * 依目前選擇的「使用期限」與「提前天數」即時計算並更新推播提醒日期文字
+     * 依目前選擇的「使用期限」與「提前天數」即時計算推播提醒日期，並檢查推播時間是否已過
      */
     function updateRemindHint() {
       const hintEl = document.getElementById('remindHintText');
       const expiryVal = document.getElementById('expiryDate').value;
       const remindDays = parseInt(document.getElementById('selectedRemindDays').value, 10) || 0;
+
+      hintEl.className = 'hint-text';
 
       if (!expiryVal) {
         hintEl.textContent = '💡 請先選擇「使用期限」，系統將自動計算推播提醒日期。';
@@ -947,14 +969,26 @@
       const expMonth = parseInt(parts[1], 10) - 1;
       const expDay = parseInt(parts[2], 10);
 
-      const remindDate = new Date(expYear, expMonth, expDay);
-      remindDate.setDate(remindDate.getDate() - remindDays);
+      // 到期日當天 12:00 與扣除提前天數後的 12:00
+      const expiryNoon = new Date(expYear, expMonth, expDay, 12, 0, 0);
+      const remindNoon = new Date(expYear, expMonth, expDay - remindDays, 12, 0, 0);
+      const now = new Date();
 
-      const rYear = remindDate.getFullYear();
-      const rMonth = remindDate.getMonth() + 1;
-      const rDay = remindDate.getDate();
+      const rDateStr = remindNoon.getFullYear() + '/' + (remindNoon.getMonth() + 1) + '/' + remindNoon.getDate();
+      const eDateStr = expiryNoon.getFullYear() + '/' + (expiryNoon.getMonth() + 1) + '/' + expiryNoon.getDate();
 
-      hintEl.textContent = '💡 系統將於' + rYear + '/' + rMonth + '/' + rDay + ' 12:00推播提醒。';
+      if (remindNoon.getTime() > now.getTime()) {
+        // 正常狀態：提前推播時間尚未到來
+        hintEl.textContent = '💡 系統將於' + rDateStr + ' 12:00推播提醒。';
+      } else if (expiryNoon.getTime() > now.getTime()) {
+        // 提醒狀態：提前推播時間已過，但到期日當天 12:00 尚未過
+        hintEl.classList.add('hint-warning');
+        hintEl.textContent = '⚠️ 提前推播時間（' + rDateStr + ' 12:00）已過，將僅於到期當天（' + eDateStr + ' 12:00）提醒。';
+      } else {
+        // 警示狀態：連到期日當天的 12:00 也已經過了
+        hintEl.classList.add('hint-expired');
+        hintEl.textContent = '⚠️ 提醒時間（' + eDateStr + ' 12:00）已過，寫入後可能不會跳出推播通知喔！';
+      }
     }
 
     async function loadAppConfig() {
@@ -1301,7 +1335,9 @@
       document.getElementById('sectionAdd').classList.toggle('hidden', !isAdd);
       document.getElementById('sectionList').classList.toggle('hidden', isAdd);
 
-      if (!isAdd && authState.accessToken) {
+      if (isAdd) {
+        updateRemindHint();
+      } else if (authState.accessToken) {
         loadItems(false);
       }
     }
