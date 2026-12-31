@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>隱私權政策 - 食品效期小管家</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #FAF6EE;
+      --card-paper: #FFFDF8;
+      --ink-main: #4A4238;
+      --ink-sub: #6E6458;
+      --border-sketch: #CEBFA9;
+      --sage-main: #7C9A82;
+      --sage-dark: #638069;
+      --sage-light: #EAF1EC;
+      --tape-color: rgba(226, 206, 177, 0.55);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink-main);
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(#DED3C1 1px, transparent 1px),
+        radial-gradient(#EAE1D3 1px, var(--bg-paper) 1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      line-height: 1.7;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .paper-card {
+      position: relative;
+      background: var(--card-paper);
+      border: 2px solid var(--ink-main);
+      border-radius: 22px 16px 24px 18px / 18px 24px 16px 22px;
+      padding: 30px 24px;
+      box-shadow: 4px 5px 0px rgba(74, 66, 56, 0.14);
+    }
+    .paper-card::before {
+      content: '';
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 100px;
+      height: 22px;
+      background: var(--tape-color);
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin: 0 0 6px;
+      text-align: center;
+    }
+    .update-date {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--ink-sub);
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1.5px dashed var(--border-sketch);
+    }
+    h2 {
+      font-size: 1.05rem;
+      color: var(--sage-dark);
+      margin: 22px 0 8px;
+      padding-left: 10px;
+      border-left: 4px solid var(--sage-main);
+    }
+    p, li {
+      font-size: 0.93rem;
+      color: var(--ink-sub);
+      margin: 0 0 10px;
+    }
+    ul {
+      padding-left: 20px;
+      margin: 6px 0 14px;
+    }
+    .back-box {
+      text-align: center;
+      margin-top: 26px;
+    }
+    .back-btn {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--sage-main);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 10px 22px;
+      border-radius: 14px;
+      border: 2px solid var(--ink-main);
+      box-shadow: 2px 3px 0px var(--ink-main);
+    }
+    a { color: var(--sage-dark); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <article class="paper-card">
+      <h1>食品效期小管家 隱私權政策</h1>
+      <div class="update-date">生效與最後更新日期：2026 年 12 月 31 日</div>
+
+      <p>歡迎使用「食品效期小管家」（網址：<a href="https://ozzychen1984.github.io/exp/">https://ozzychen1984.github.io/exp/</a>，以下簡稱「本服務」）。本服務重視您的個人隱私與資料安全，以下說明我們如何存取、使用及保護您的 Google 帳號資訊。</p>
+
+      <h2>1. 我們存取的 Google 使用者資料範圍</h2>
+      <p>當您點擊「使用 Google 帳號登入」並授權本服務時，我們僅在您同意的範圍內透過 Google OAuth 2.0 存取以下權限：</p>
+      <ul>
+        <li><strong>基本個人資料（<code>userinfo.email</code>、<code>userinfo.profile</code>）</strong>：讀取您的電子郵件信箱、顯示名稱與大頭貼網址，僅用於網頁頂部顯示登入身分，以及在資料庫中區隔屬於您個人的物品清單。</li>
+        <li><strong>Google 日曆活動權限（<code>calendar.events</code>）</strong>：僅在您主動新增或移除食品/物品效期紀錄時，於您的預設 Google 日曆建立對應的提醒活動，或在您點擊移除時同步刪除該筆由本服務建立的日曆提醒。本服務不會讀取、掃描或修改您日曆中與本服務無關的其他私人行程。</li>
+      </ul>
+
+      <h2>2. 資料使用與儲存方式</h2>
+      <ul>
+        <li>您輸入的物品名稱、使用期限、提前提醒天數、備註說明及對應之使用者信箱與日曆事件編號，將儲存於系統管理員所維護的 Google 雲端試算表資料庫中，供您跨裝置登入本服務時檢視自己的登錄清單。</li>
+        <li>您的 Google OAuth 存取權杖（Access Token）僅暫存於您個人瀏覽器的本地儲存空間（<code>localStorage</code>），並於有效期限屆滿或您點擊登出時自動清除。</li>
+      </ul>
+
+      <h2>3. 資料分享與第三方揭露限制</h2>
+      <p>本服務<strong>絕不會</strong>將您的個人信箱、日曆資訊或登錄紀錄出售、出租、交換或提供予任何第三方廣告商、資料經紀商或其他無關之第三方。本服務對自 Google API 取得資訊的使用與轉移，完全遵守 <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API 服務使用者資料政策（Google API Services User Data Policy）</a>，包含其中的「限制使用（Limited Use）」規範。</p>
+
+      <h2>4. 如何撤銷授權與要求刪除資料</h2>
+      <ul>
+        <li><strong>移除單筆資料</strong>：您可隨時登入本服務，於「我的清單」點擊「已用完 / 移除提醒」，系統將立即從您的 Google 日曆移除該事件並將紀錄停用。</li>
+        <li><strong>撤銷 Google 授權</strong>：您可隨時前往 <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google 帳戶安全性與第三方存取權設定</a>，一鍵移除「食品效期小管家」的存取權限。</li>
+        <li><strong>完整刪除帳號紀錄</strong>：若您希望永久刪除資料庫中與您信箱關聯的所有歷史紀錄，請透過下方聯絡信箱與我們聯繫，我們將於收到通知後儘速為您清除。</li>
+      </ul>
+
+      <h2>5. 聯絡我們</h2>
+      <p>若您對本隱私權政策或個人資料處理有任何疑問，請來信聯繫系統管理員：<br>
+      電子郵件：<a href="mailto:ozzy@ttct.edu.tw">ozzy@ttct.edu.tw</a></p>
+
+      <div class="back-box">
+        <a class="back-btn" href="./index.html">← 返回食品效期小管家首頁</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>
