@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>食品效期小管家</title>
+  <title>多功能便利尺-食品效期小管家</title>
   <!-- 載入 Google Fonts Noto Sans TC（無襯線字體，不使用標楷體） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -741,7 +741,7 @@
           <path d="M9 15l2 2 4-4"></path>
         </svg>
       </div>
-      <h1 class="header-title">食品效期小管家</h1>
+      <h1 class="header-title">多功能便利尺-食品效期小管家</h1>
       <p class="header-subtitle">連結您的個人 Google 日曆，隨時掌握效期提醒</p>
     </header>
 
@@ -751,7 +751,7 @@
         <div class="login-illust" aria-hidden="true">🗓️</div>
         <h2 class="login-title">連結您的個人 Google 日曆</h2>
         <p class="login-desc">
-          登入後，您登錄的物品到期提醒會直接寫入<strong>您自己的 Google 日曆</strong>，且只會顯示屬於您的物品清單。<br>
+          登入後，您登錄的食品到期提醒會直接寫入<strong>您自己的 Google 日曆</strong>，且只會顯示屬於您的食品清單。<br>
           <span style="font-size:0.82rem;color:#B5762A;">（授權時請記得勾選「Google 日曆」存取權限 ☑）</span>
         </p>
         <button type="button" class="google-login-btn" id="googleLoginBtn" onclick="triggerGoogleLogin(false)">
@@ -796,7 +796,7 @@
           <form id="expiryForm" onsubmit="handleFormSubmit(event)" novalidate>
             <div class="form-group">
               <label class="form-label" for="itemName">
-                <span>📦 物品名稱</span>
+                <span>🍬 食品名稱</span>
                 <span class="required-dot">*</span>
               </label>
               <input
@@ -832,7 +832,7 @@
               </div>
               <input type="hidden" id="selectedRemindDays" value="3">
               <div class="hint-text">
-                💡 系統將於到期日 12:00 寫入您的個人 Google 日曆，並依設定天數推播提醒。
+                💡 系統將於設定提前天數的日期『12:00』推播提醒。
               </div>
             </div>
 
