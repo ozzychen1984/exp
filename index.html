@@ -817,6 +817,8 @@
                 type="date"
                 id="expiryDate"
                 class="hand-input"
+                onchange="updateRemindHint()"
+                oninput="updateRemindHint()"
               >
             </div>
 
@@ -831,8 +833,8 @@
                 <button type="button" class="day-chip" data-days="7" onclick="selectRemindDays(7)">提前 7 天</button>
               </div>
               <input type="hidden" id="selectedRemindDays" value="3">
-              <div class="hint-text">
-                💡 系統將於設定提前天數的日期『12:00』推播提醒。
+              <div class="hint-text" id="remindHintText">
+                💡 系統將於設定提前天數的日期 12:00 推播提醒。
               </div>
             </div>
 
@@ -915,12 +917,45 @@
       const dd = String(today.getDate()).padStart(2, '0');
       document.getElementById('expiryDate').value = yyyy + '-' + mm + '-' + dd;
 
+      // 初始化動態提醒日期說明
+      updateRemindHint();
+
       const ok = await loadAppConfig();
       if (!ok) return;
 
       initGisClientWithRetry();
       restoreSavedSession();
     });
+
+    /**
+     * 依目前選擇的「使用期限」與「提前天數」即時計算並更新推播提醒日期文字
+     */
+    function updateRemindHint() {
+      const hintEl = document.getElementById('remindHintText');
+      const expiryVal = document.getElementById('expiryDate').value;
+      const remindDays = parseInt(document.getElementById('selectedRemindDays').value, 10) || 0;
+
+      if (!expiryVal) {
+        hintEl.textContent = '💡 請先選擇「使用期限」，系統將自動計算推播提醒日期。';
+        return;
+      }
+
+      const parts = expiryVal.split('-');
+      if (parts.length !== 3) return;
+
+      const expYear = parseInt(parts[0], 10);
+      const expMonth = parseInt(parts[1], 10) - 1;
+      const expDay = parseInt(parts[2], 10);
+
+      const remindDate = new Date(expYear, expMonth, expDay);
+      remindDate.setDate(remindDate.getDate() - remindDays);
+
+      const rYear = remindDate.getFullYear();
+      const rMonth = remindDate.getMonth() + 1;
+      const rDay = remindDate.getDate();
+
+      hintEl.textContent = '💡 系統將於' + rYear + '/' + rMonth + '/' + rDay + ' 12:00推播提醒。';
+    }
 
     async function loadAppConfig() {
       try {
@@ -1278,6 +1313,7 @@
         const chipDays = parseInt(chip.getAttribute('data-days'), 10);
         chip.classList.toggle('selected', chipDays === days);
       });
+      updateRemindHint();
     }
 
     function showModal(title, message, type, onConfirm, customConfirmText) {
@@ -1337,12 +1373,12 @@
       const note = document.getElementById('itemNote').value.trim();
 
       if (!itemName) {
-        showModal('還沒填寫名稱喔', '請輸入要提醒的「物品名稱」，例如零食或餅乾。', 'warning');
+        showModal('還沒填寫名稱喔', '請輸入要提醒的「食品名稱」，例如零食或餅乾。', 'warning');
         return;
       }
 
       if (!expiryDate) {
-        showModal('請選擇使用期限', '請點選日期欄位，設定物品的到期日。', 'warning');
+        showModal('請選擇使用期限', '請點選日期欄位，設定食品的到期日。', 'warning');
         return;
       }
 
